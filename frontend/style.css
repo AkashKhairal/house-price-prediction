@@ -1,0 +1,612 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   House Price Predictor — Dark Glassmorphism Design System
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── CSS Variables ─────────────────────────────────────────────────────────── */
+:root {
+    /* Core palette */
+    --bg-primary:   #060a14;
+    --bg-secondary: #0c1121;
+    --bg-card:      rgba(255, 255, 255, 0.04);
+    --bg-card-hover:rgba(255, 255, 255, 0.07);
+    --border-glass: rgba(255, 255, 255, 0.08);
+
+    /* Accent colours */
+    --blue:    #3b82f6;
+    --purple:  #8b5cf6;
+    --cyan:    #06b6d4;
+    --emerald: #10b981;
+    --rose:    #f43f5e;
+    --amber:   #f59e0b;
+
+    /* Gradients */
+    --grad-hero:    linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #06b6d4 100%);
+    --grad-btn:     linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+    --grad-price:   linear-gradient(135deg, #10b981, #06b6d4);
+
+    /* Text */
+    --text-primary:   #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted:     #64748b;
+
+    /* Misc */
+    --radius:  14px;
+    --radius-sm: 8px;
+    --blur:    20px;
+    --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Font */
+    --font: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ── Reset ─────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    font-family: var(--font);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+/* ── Animated background mesh ──────────────────────────────────────────────── */
+.bg-mesh {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(ellipse 600px 600px at 20% 20%, rgba(59,130,246,.12), transparent),
+        radial-gradient(ellipse 500px 500px at 80% 60%, rgba(139,92,246,.10), transparent),
+        radial-gradient(ellipse 400px 400px at 50% 90%, rgba(6,182,212,.08), transparent);
+    animation: meshMove 25s ease-in-out infinite alternate;
+}
+
+@keyframes meshMove {
+    0%   { transform: scale(1)   translate(0, 0); }
+    50%  { transform: scale(1.1) translate(-20px, 15px); }
+    100% { transform: scale(1)   translate(10px, -10px); }
+}
+
+/* ── Container ─────────────────────────────────────────────────────────────── */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* ── Glass card ────────────────────────────────────────────────────────────── */
+.glass-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius);
+    backdrop-filter: blur(var(--blur));
+    -webkit-backdrop-filter: blur(var(--blur));
+    transition: var(--transition);
+}
+
+.glass-card:hover {
+    background: var(--bg-card-hover);
+    border-color: rgba(255,255,255,0.12);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+/* ═══ HERO ═══════════════════════════════════════════════════════════════════ */
+.hero {
+    padding: 80px 24px 60px;
+    text-align: center;
+    position: relative;
+}
+
+.hero-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--cyan);
+    background: rgba(6,182,212,0.12);
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 100px;
+    margin-bottom: 20px;
+    animation: fadeInDown 0.6s ease;
+}
+
+.hero h1 {
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 14px;
+    animation: fadeInDown 0.7s ease 0.1s both;
+}
+
+.gradient-text {
+    background: var(--grad-hero);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-sub {
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    max-width: 640px;
+    margin: 0 auto 36px;
+    animation: fadeInDown 0.7s ease 0.2s both;
+}
+
+.hero-stats {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeInUp 0.7s ease 0.3s both;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-sm);
+    padding: 18px 28px;
+    text-align: center;
+    backdrop-filter: blur(12px);
+    min-width: 130px;
+}
+
+.stat-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--blue);
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* ═══ SECTIONS ═══════════════════════════════════════════════════════════════ */
+.section {
+    margin-bottom: 64px;
+    animation: fadeInUp 0.6s ease both;
+}
+
+.section-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.section-sub {
+    color: var(--text-secondary);
+    margin-bottom: 28px;
+}
+
+/* ═══ TAB NAVIGATION ════════════════════════════════════════════════════════ */
+.tab-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    padding: 10px 20px;
+    font-family: var(--font);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border: 1px solid var(--border-glass);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.tab-btn:hover {
+    color: var(--text-primary);
+    border-color: rgba(255,255,255,0.15);
+}
+
+.tab-btn.active {
+    color: #fff;
+    background: var(--grad-btn);
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(59,130,246,0.3);
+}
+
+.tab-panel {
+    display: none;
+}
+
+.tab-panel.active {
+    display: block;
+    animation: fadeIn 0.35s ease;
+}
+
+/* ═══ FORM ══════════════════════════════════════════════════════════════════ */
+.prediction-form {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius);
+    padding: 32px;
+    backdrop-filter: blur(var(--blur));
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.form-group input,
+.form-group select {
+    padding: 12px 16px;
+    font-family: var(--font);
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: var(--transition);
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.form-group select {
+    background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394a3b8' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+}
+
+/* ── Star Rating ───────────────────────────────────────────────────────────── */
+.star-rating {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.star {
+    font-size: 1.8rem;
+    cursor: pointer;
+    color: rgba(255,255,255,0.15);
+    transition: color 0.15s, transform 0.15s;
+    user-select: none;
+}
+
+.star.active {
+    color: var(--amber);
+}
+
+.star:hover {
+    transform: scale(1.2);
+}
+
+.star-label {
+    margin-left: 12px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* ── Form Actions ──────────────────────────────────────────────────────────── */
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-predict {
+    padding: 14px 40px;
+    font-family: var(--font);
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--grad-btn);
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 4px 20px rgba(59,130,246,0.3);
+}
+
+.btn-predict:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(59,130,246,0.4);
+}
+
+.btn-predict:active {
+    transform: translateY(0);
+}
+
+.btn-reset {
+    padding: 14px 28px;
+    font-family: var(--font);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-reset:hover {
+    color: var(--text-primary);
+    border-color: rgba(255,255,255,0.2);
+}
+
+/* Spinner */
+.spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ═══ RESULTS ══════════════════════════════════════════════════════════════= */
+.results-section {
+    animation: fadeInUp 0.5s ease both;
+}
+
+.results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 24px;
+}
+
+/* Price card */
+.price-card {
+    padding: 36px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.price-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+}
+
+.price-value {
+    font-size: 3rem;
+    font-weight: 800;
+    background: var(--grad-price);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+    line-height: 1.1;
+}
+
+.price-range {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 300px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.range-bar {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 100px;
+    overflow: hidden;
+}
+
+.range-fill {
+    height: 100%;
+    width: 50%;
+    background: var(--grad-price);
+    border-radius: 100px;
+    transition: width 0.5s ease;
+}
+
+.price-sqft {
+    margin-top: 14px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+/* Chart cards */
+.chart-card {
+    padding: 28px;
+}
+
+.chart-card h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.chart-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 280px;
+}
+
+.chart-tall {
+    height: 420px;
+}
+
+/* ═══ COMPARISON TABLE ═══════════════════════════════════════════════════════ */
+.comparison-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.table-card {
+    padding: 24px;
+    overflow-x: auto;
+}
+
+.table-wrapper table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.table-wrapper th {
+    padding: 10px 14px;
+    text-align: left;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border-glass);
+}
+
+.table-wrapper td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text-secondary);
+}
+
+.table-wrapper tr.best-model td {
+    color: var(--emerald);
+    font-weight: 600;
+}
+
+.table-wrapper tr:hover td {
+    background: rgba(255,255,255,0.03);
+}
+
+/* ═══ IMPORTANCE ═════════════════════════════════════════════════════════════ */
+.importance-card {
+    padding: 32px;
+}
+
+/* ═══ FOOTER ════════════════════════════════════════════════════════════════ */
+.footer {
+    text-align: center;
+    padding: 40px 24px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border-glass);
+    margin-top: 40px;
+}
+
+.footer-sub {
+    margin-top: 6px;
+    font-size: 0.75rem;
+}
+
+/* ═══ SKELETON LOADER ═══════════════════════════════════════════════════════ */
+.skeleton-loader {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 40px;
+    animation: pulse 1.5s ease infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.4; }
+}
+
+/* ═══ ANIMATIONS ════════════════════════════════════════════════════════════ */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-18px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes countUp {
+    from { opacity: 0; transform: scale(0.8); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+/* ═══ RESPONSIVE ════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+    .results-grid,
+    .comparison-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .hero { padding: 50px 16px 40px; }
+    .hero h1 { font-size: 2rem; }
+    .hero-stats { gap: 10px; }
+    .stat-card { padding: 12px 16px; min-width: 100px; }
+    .stat-value { font-size: 1.2rem; }
+    .prediction-form { padding: 20px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .price-value { font-size: 2.2rem; }
+    .tab-nav { gap: 6px; }
+    .tab-btn { padding: 8px 14px; font-size: 0.82rem; }
+}

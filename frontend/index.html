@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-powered house price prediction dashboard using the Ames Housing dataset. Get accurate property valuations with machine learning.">
+    <title>House Price Predictor — AI-Powered Valuation</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg-mesh"></div>
+
+    <!-- ── Hero / Header ─────────────────────────────────────────────────── -->
+    <header class="hero" id="hero">
+        <div class="hero-content">
+            <div class="hero-badge">🏠 Machine Learning</div>
+            <h1>House Price <span class="gradient-text">Predictor</span></h1>
+            <p class="hero-sub">Powered by 5 regression models trained on the Ames Housing dataset&nbsp;·&nbsp;2,930 properties</p>
+            <div class="hero-stats" id="heroStats">
+                <div class="stat-card">
+                    <span class="stat-value" id="statR2">—</span>
+                    <span class="stat-label">R² Score</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="statRMSE">—</span>
+                    <span class="stat-label">RMSE ($)</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="statModel">—</span>
+                    <span class="stat-label">Best Model</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="statFeatures">—</span>
+                    <span class="stat-label">Features</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- ── Prediction Form ───────────────────────────────────────────── -->
+        <section class="section" id="predictionForm">
+            <h2 class="section-title">Property Details</h2>
+            <p class="section-sub">Fill in the property characteristics to get an AI-powered price estimate.</p>
+
+            <form id="houseForm" class="prediction-form">
+                <!-- Tab navigation -->
+                <div class="tab-nav" id="tabNav">
+                    <button type="button" class="tab-btn active" data-tab="property">🏡 Property</button>
+                    <button type="button" class="tab-btn" data-tab="interior">🛋️ Interior</button>
+                    <button type="button" class="tab-btn" data-tab="quality">⭐ Quality</button>
+                    <button type="button" class="tab-btn" data-tab="exterior">🚗 Exterior</button>
+                </div>
+
+                <!-- Property tab -->
+                <div class="tab-panel active" id="tab-property">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="lot_area">Lot Area (sq ft)</label>
+                            <input type="number" id="lot_area" name="lot_area" value="10084" min="1000" max="200000">
+                        </div>
+                        <div class="form-group">
+                            <label for="lot_frontage">Lot Frontage (ft)</label>
+                            <input type="number" id="lot_frontage" name="lot_frontage" value="69" min="20" max="400" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="neighborhood">Neighborhood</label>
+                            <select id="neighborhood" name="neighborhood">
+                                <option value="NAmes" selected>North Ames</option>
+                                <option value="CollgCr">College Creek</option>
+                                <option value="OldTown">Old Town</option>
+                                <option value="Edwards">Edwards</option>
+                                <option value="Somerst">Somerset</option>
+                                <option value="NridgHt">Northridge Heights</option>
+                                <option value="Gilbert">Gilbert</option>
+                                <option value="Sawyer">Sawyer</option>
+                                <option value="NWAmes">Northwest Ames</option>
+                                <option value="SawyerW">Sawyer West</option>
+                                <option value="BrkSide">Brookside</option>
+                                <option value="Crawfor">Crawford</option>
+                                <option value="Mitchel">Mitchell</option>
+                                <option value="NoRidge">Northridge</option>
+                                <option value="Timber">Timberland</option>
+                                <option value="IDOTRR">Iowa DOT/Railroad</option>
+                                <option value="StoneBr">Stone Brook</option>
+                                <option value="SWISU">South/West of ISU</option>
+                                <option value="ClearCr">Clear Creek</option>
+                                <option value="MeadowV">Meadow Village</option>
+                                <option value="BrDale">Briardale</option>
+                                <option value="Blmngtn">Bloomington Heights</option>
+                                <option value="Veenker">Veenker</option>
+                                <option value="NPkVill">Northpark Villa</option>
+                                <option value="Blueste">Bluestem</option>
+                                <option value="GrnHill">Green Hills</option>
+                                <option value="Greens">Greens</option>
+                                <option value="Landmrk">Landmark</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="bldg_type">Building Type</label>
+                            <select id="bldg_type" name="bldg_type">
+                                <option value="1Fam" selected>Single Family</option>
+                                <option value="2fmCon">Two-family Conversion</option>
+                                <option value="Duplex">Duplex</option>
+                                <option value="TwnhsE">Townhouse End Unit</option>
+                                <option value="Twnhs">Townhouse Inside Unit</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="house_style">House Style</label>
+                            <select id="house_style" name="house_style">
+                                <option value="1Story" selected>One Story</option>
+                                <option value="1.5Fin">1.5 Story Finished</option>
+                                <option value="1.5Unf">1.5 Story Unfinished</option>
+                                <option value="2Story">Two Story</option>
+                                <option value="2.5Fin">2.5 Story Finished</option>
+                                <option value="2.5Unf">2.5 Story Unfinished</option>
+                                <option value="SFoyer">Split Foyer</option>
+                                <option value="SLvl">Split Level</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ms_zoning">Zoning</label>
+                            <select id="ms_zoning" name="ms_zoning">
+                                <option value="RL" selected>Residential Low Density</option>
+                                <option value="RM">Residential Medium Density</option>
+                                <option value="FV">Floating Village</option>
+                                <option value="RH">Residential High Density</option>
+                                <option value="C (all)">Commercial</option>
+                                <option value="A (agr)">Agriculture</option>
+                                <option value="I (all)">Industrial</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interior tab -->
+                <div class="tab-panel" id="tab-interior">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="gr_liv_area">Above Grade Living Area (sq ft)</label>
+                            <input type="number" id="gr_liv_area" name="gr_liv_area" value="1464" min="300" max="6000">
+                        </div>
+                        <div class="form-group">
+                            <label for="total_bsmt_sf">Total Basement Area (sq ft)</label>
+                            <input type="number" id="total_bsmt_sf" name="total_bsmt_sf" value="992" min="0" max="6000">
+                        </div>
+                        <div class="form-group">
+                            <label for="first_flr_sf">First Floor (sq ft)</label>
+                            <input type="number" id="first_flr_sf" name="first_flr_sf" value="1087" min="300" max="5000">
+                        </div>
+                        <div class="form-group">
+                            <label for="second_flr_sf">Second Floor (sq ft)</label>
+                            <input type="number" id="second_flr_sf" name="second_flr_sf" value="0" min="0" max="3000">
+                        </div>
+                        <div class="form-group">
+                            <label for="full_bath">Full Bathrooms</label>
+                            <input type="number" id="full_bath" name="full_bath" value="2" min="0" max="5">
+                        </div>
+                        <div class="form-group">
+                            <label for="half_bath">Half Bathrooms</label>
+                            <input type="number" id="half_bath" name="half_bath" value="0" min="0" max="3">
+                        </div>
+                        <div class="form-group">
+                            <label for="bedroom_abvgr">Bedrooms</label>
+                            <input type="number" id="bedroom_abvgr" name="bedroom_abvgr" value="3" min="0" max="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="bsmt_fin_sf_1">Finished Basement (sq ft)</label>
+                            <input type="number" id="bsmt_fin_sf_1" name="bsmt_fin_sf_1" value="0" min="0" max="6000">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quality tab -->
+                <div class="tab-panel" id="tab-quality">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label>Overall Quality</label>
+                            <div class="star-rating" id="qualityStars">
+                                <input type="hidden" id="overall_qual" name="overall_qual" value="6">
+                                <span class="star active" data-value="1">★</span>
+                                <span class="star active" data-value="2">★</span>
+                                <span class="star active" data-value="3">★</span>
+                                <span class="star active" data-value="4">★</span>
+                                <span class="star active" data-value="5">★</span>
+                                <span class="star active" data-value="6">★</span>
+                                <span class="star" data-value="7">★</span>
+                                <span class="star" data-value="8">★</span>
+                                <span class="star" data-value="9">★</span>
+                                <span class="star" data-value="10">★</span>
+                                <span class="star-label" id="qualLabel">6 / 10 — Above Average</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="exter_qual">Exterior Quality</label>
+                            <select id="exter_qual" name="exter_qual">
+                                <option value="Ex">Excellent</option>
+                                <option value="Gd">Good</option>
+                                <option value="TA" selected>Typical/Average</option>
+                                <option value="Fa">Fair</option>
+                                <option value="Po">Poor</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="kitchen_qual">Kitchen Quality</label>
+                            <select id="kitchen_qual" name="kitchen_qual">
+                                <option value="Ex">Excellent</option>
+                                <option value="Gd">Good</option>
+                                <option value="TA" selected>Typical/Average</option>
+                                <option value="Fa">Fair</option>
+                                <option value="Po">Poor</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="bsmt_qual">Basement Quality</label>
+                            <select id="bsmt_qual" name="bsmt_qual">
+                                <option value="Ex">Excellent</option>
+                                <option value="Gd">Good</option>
+                                <option value="TA" selected>Typical/Average</option>
+                                <option value="Fa">Fair</option>
+                                <option value="Po">Poor</option>
+                                <option value="None">No Basement</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="central_air">Central Air</label>
+                            <select id="central_air" name="central_air">
+                                <option value="Y" selected>Yes</option>
+                                <option value="N">No</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exterior tab -->
+                <div class="tab-panel" id="tab-exterior">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="garage_cars">Garage Capacity (cars)</label>
+                            <input type="number" id="garage_cars" name="garage_cars" value="2" min="0" max="5">
+                        </div>
+                        <div class="form-group">
+                            <label for="garage_area">Garage Area (sq ft)</label>
+                            <input type="number" id="garage_area" name="garage_area" value="472" min="0" max="1500">
+                        </div>
+                        <div class="form-group">
+                            <label for="year_built">Year Built</label>
+                            <input type="number" id="year_built" name="year_built" value="1973" min="1870" max="2026">
+                        </div>
+                        <div class="form-group">
+                            <label for="year_remod_add">Year Remodeled</label>
+                            <input type="number" id="year_remod_add" name="year_remod_add" value="1994" min="1870" max="2026">
+                        </div>
+                        <div class="form-group">
+                            <label for="fireplaces">Fireplaces</label>
+                            <input type="number" id="fireplaces" name="fireplaces" value="0" min="0" max="4">
+                        </div>
+                        <div class="form-group">
+                            <label for="mas_vnr_area">Masonry Veneer (sq ft)</label>
+                            <input type="number" id="mas_vnr_area" name="mas_vnr_area" value="0" min="0" max="2000" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="wood_deck_sf">Wood Deck (sq ft)</label>
+                            <input type="number" id="wood_deck_sf" name="wood_deck_sf" value="0" min="0" max="1500">
+                        </div>
+                        <div class="form-group">
+                            <label for="open_porch_sf">Open Porch (sq ft)</label>
+                            <input type="number" id="open_porch_sf" name="open_porch_sf" value="28" min="0" max="750">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-predict" id="predictBtn">
+                        <span class="btn-text">🔮 Predict Price</span>
+                        <span class="btn-loader" style="display:none;">
+                            <span class="spinner"></span> Analyzing…
+                        </span>
+                    </button>
+                    <button type="reset" class="btn-reset">↻ Reset</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ── Results Panel ─────────────────────────────────────────────── -->
+        <section class="section results-section" id="resultsSection" style="display:none;">
+            <h2 class="section-title">Estimated Value</h2>
+
+            <div class="results-grid">
+                <div class="price-card glass-card">
+                    <div class="price-label">Predicted Sale Price</div>
+                    <div class="price-value" id="predictedPrice">$0</div>
+                    <div class="price-range" id="priceRange">
+                        <span class="range-low">$0</span>
+                        <div class="range-bar"><div class="range-fill" id="rangeFill"></div></div>
+                        <span class="range-high">$0</span>
+                    </div>
+                    <div class="price-sqft" id="priceSqft">—</div>
+                </div>
+
+                <!-- Feature Impact (SHAP waterfall) -->
+                <div class="chart-card glass-card">
+                    <h3>Feature Impact</h3>
+                    <p class="chart-sub">How each feature pushed the price up or down</p>
+                    <div class="chart-container">
+                        <canvas id="shapChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Model Comparison ──────────────────────────────────────────── -->
+        <section class="section" id="modelSection">
+            <h2 class="section-title">Model Comparison</h2>
+            <p class="section-sub">Performance metrics across all five trained regression models</p>
+
+            <div class="comparison-grid">
+                <div class="table-card glass-card">
+                    <div class="table-wrapper" id="comparisonTable">
+                        <div class="skeleton-loader">Loading model data…</div>
+                    </div>
+                </div>
+                <div class="chart-card glass-card">
+                    <h3>Model Metrics</h3>
+                    <div class="chart-container">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Feature Importance ─────────────────────────────────────────── -->
+        <section class="section" id="importanceSection">
+            <h2 class="section-title">Feature Importance</h2>
+            <p class="section-sub">Top-20 features ranked by predictive power</p>
+
+            <div class="importance-card glass-card">
+                <div class="chart-container chart-tall">
+                    <canvas id="importanceChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ── Footer ────────────────────────────────────────────────────────── -->
+    <footer class="footer">
+        <p>Built with FastAPI · scikit-learn · XGBoost · SHAP · Chart.js</p>
+        <p class="footer-sub">Ames Housing Dataset — 2,930 residential property records</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
