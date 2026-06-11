@@ -171,11 +171,12 @@ class InferencePipeline:
             nominal_present.append("MS SubClass")
         df = pd.get_dummies(df, columns=nominal_present, drop_first=True, dtype=int)
 
-        # Align columns to the training feature set
-        for col in self.feature_names:
-            if col not in df.columns:
-                df[col] = 0
-        df = df[self.feature_names]
+        # Align columns to the training feature set (single concat, avoids fragmentation)
+        missing_cols = [col for col in self.feature_names if col not in df.columns]
+        if missing_cols:
+            zeros = pd.DataFrame(0, index=df.index, columns=missing_cols)
+            df = pd.concat([df, zeros], axis=1)
+        df = df.reindex(columns=self.feature_names, fill_value=0)
 
         # Scale
         if self.scaler is not None:
